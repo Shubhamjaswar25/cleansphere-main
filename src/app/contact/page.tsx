@@ -44,6 +44,13 @@ function ContactInner(){
     setLoading(false); setDone(true); window.scrollTo({top:0,behavior:"smooth"});
   }
 
+  const reset = () => {
+    setSelected([]);
+    setForm({ name:"", email:"", phone:"", company:"", tools:"", details:"", budget:"" });
+    setLeadId(null);
+    setDone(false);
+  };
+
   if(done) return (
     <div className="max-w-3xl mx-auto px-4 py-20 text-center">
       <span className="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto"><CheckCircle2 size={40}/></span>
@@ -51,7 +58,8 @@ function ContactInner(){
       <p className="text-slate-600 mt-3 leading-relaxed max-w-xl mx-auto">We&apos;ve saved your project scoping request. A CleanSphere consultant will reply to <b>{form.email}</b> within one business day with a suggested first phase{recommendations.length?<> — likely starting with <b>{recommendations[0].rec}</b></>:""}.</p>
       <div className="flex flex-wrap justify-center gap-3 mt-8">
         <a href={WHATSAPP} target="_blank" rel="noreferrer" className="bg-[#25D366] text-white font-bold px-6 py-3.5 rounded-full flex items-center gap-2"><MessageCircle size={17}/> Continue on WhatsApp</a>
-        <button onClick={()=>open()} className="bg-slate-900 text-white font-bold px-6 py-3.5 rounded-full">Book a Discovery Call Instead</button>
+        <button onClick={()=>{reset(); open();}} className="bg-slate-900 text-white font-bold px-6 py-3.5 rounded-full">Book a Discovery Call Instead</button>
+        <button onClick={reset} className="bg-white border border-slate-300 text-slate-900 font-bold px-6 py-3.5 rounded-full">Submit Another Request</button>
       </div>
     </div>
   );

@@ -15,7 +15,20 @@ export function BookingProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ name:"", email:"", phone:"", company:"", topic: topics[0], date:"", time: times[0], details:"" });
 
-  const open = (t = "consultation") => { setType(t); setStep(1); setOpen(true); };
+  const open = (t = "consultation") => {
+    setType(t);
+    setStep(1);
+    setLoading(false);
+    setForm({ name:"", email:"", phone:"", company:"", topic: topics[0], date:"", time: times[0], details:"" });
+    setOpen(true);
+  };
+  const close = () => {
+    setOpen(false);
+    setStep(1);
+    setLoading(false);
+    setForm({ name:"", email:"", phone:"", company:"", topic: topics[0], date:"", time: times[0], details:"" });
+  };
+
   const set = (k: string, v: string) => setForm(f => ({ ...f, [k]: v }));
 
   async function submit() {
@@ -34,15 +47,15 @@ export function BookingProvider({ children }: { children: ReactNode }) {
       {children}
       {isOpen && (
         <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" onClick={()=>setOpen(false)} />
+          <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-sm" onClick={close} />
           <div className="relative bg-white w-full sm:max-w-lg sm:rounded-3xl rounded-t-3xl shadow-2xl max-h-[92vh] overflow-y-auto">
             <div className="bg-[#0b1e3a] px-6 py-5 sm:rounded-t-3xl flex items-start justify-between">
               <div>
                 <p className="text-emerald-400 text-[11px] font-bold tracking-[0.2em]">FREE • 30 MINUTES • NO OBLIGATION</p>
-                <h3 className="text-white font-display font-bold text-xl mt-1">{type==="pilot" ? "Request a 48-Hour CCTV Pilot" : "Book a Discovery Call"}</h3>
+                <h3 className="text-white font-display font-bold text-xl mt-1">{type=== "pilot" ? "Request a 48-Hour CCTV Pilot" : "Book a Discovery Call"}</h3>
                 <p className="text-slate-300 text-sm mt-1">Tell us the problem. We&apos;ll map a focused first phase.</p>
               </div>
-              <button onClick={()=>setOpen(false)} className="text-slate-300 hover:text-white bg-white/10 rounded-full p-1.5"><X size={18}/></button>
+              <button onClick={close} className="text-slate-300 hover:text-white bg-white/10 rounded-full p-1.5"><X size={18}/></button>
             </div>
 
             {step===3 ? (
@@ -51,7 +64,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
                 <h4 className="font-display font-bold text-2xl mt-4">You&apos;re booked in, {form.name.split(" ")[0] || "friend"}!</h4>
                 <p className="text-slate-600 text-sm mt-2 leading-relaxed">We&apos;ve saved your request{form.date ? <> for <b>{form.date}</b> at <b>{form.time}</b></> : null}. A CleanSphere consultant will confirm shortly on <b>{form.email}</b>{form.phone ? <> and WhatsApp <b>{form.phone}</b></> : null}.</p>
                 <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 mt-5 text-left flex gap-3"><Leaf className="text-emerald-600 shrink-0 mt-0.5" size={18}/><p className="text-sm text-emerald-900">To make the call count, keep one example handy: a task repeated daily, a pile of documents, or a camera location you wish could alert you.</p></div>
-                <button onClick={()=>setOpen(false)} className="mt-6 w-full bg-slate-900 text-white font-semibold py-3 rounded-xl">Done</button>
+                <button onClick={close} className="mt-6 w-full bg-slate-900 text-white font-semibold py-3 rounded-xl">Done</button>
               </div>
             ) : (
               <div className="p-6">
