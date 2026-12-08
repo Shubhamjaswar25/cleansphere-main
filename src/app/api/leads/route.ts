@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { leads } from "@/db/schema";
 import { desc } from "drizzle-orm";
+import { Resend } from "resend";
+
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function POST(req: NextRequest) {
   try {
@@ -13,6 +16,23 @@ export async function POST(req: NextRequest) {
       tools: b.tools || null, details: b.details || null,
       preferredDate: b.date || b.preferredDate || null, preferredTime: b.time || b.preferredTime || null,
     }).returning();
+
+    if (process.env.RESEND_API_KEY) {
+      await resend.emails.send({
+        from: "CleanSphere Website <noreply@cleansphereinnovation.in>",
+        to: process.env.LEADS_TO_EMAIL || "info@cleansphereinnovation.in",
+        subject: `New Discovery Call Request: ${b.name || "Website Lead"}`,
+        html: `
+          <h2>New Discovery Call / Lead Submission</h2>
+          <p><strong>Name:</strong> ${b.name ?? "-"}</p>
+          <p><strong>Email:</strong> ${b.email ?? "-"}</p>
+          <p><strong>Phone:</strong> ${b.phone ?? "-"}</p>
+          <p><strong>Company:</strong> ${b.company ?? "-"}</p>
+          <p><strong>Message / Requirements:</strong> ${b.details || b.message || "-"}</p>
+        `,
+      });
+    }
+
     return NextResponse.json({ ok: true, id: row.id, message: "Request received. We will confirm shortly." }, { status: 201 });
   } catch (e) {
     console.error(e);
